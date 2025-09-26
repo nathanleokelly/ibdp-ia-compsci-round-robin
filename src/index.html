@@ -38,8 +38,21 @@
     }
   </style>
 
-  <script>
-    function renderFromHash() {
+   <script>
+     function confirmSetup() {
+       const teamNum = document.getElementById('team-num').value;
+       const startTime = document.getElementById('start-time').value;
+       const gameLength = document.getElementById('game-length').value;
+       const restTime = document.getElementById('rest-time').value;
+       google.script.run
+         .withSuccessHandler(() => {
+           document.querySelectorAll('nav a:not([href="#page=setup"])').forEach(a => a.style.display = '');
+         })
+         .withFailureHandler(err => alert('Store failed: ' + err.message))
+         .storeTournamentInfo(teamNum, startTime, gameLength, restTime);
+     }
+
+     function renderFromHash() {
       const params = new URLSearchParams(location.hash.slice(1));
       const page = params.get('page') || 'setup';
 
@@ -99,12 +112,12 @@
 </head>
 
 <body>
-  <nav>
-    <a href="#page=setup">SET-UP</a> |
-    <a href="#page=teams">TEAMS</a> |
-    <a href="#page=groups">GROUPS</a> |
-    <a href="#page=fixtures">FIXTURES</a>
-  </nav>
+   <nav>
+     <a href="#page=setup">SET-UP</a> |
+     <a href="#page=teams" style="display: none;">TEAMS</a> |
+     <a href="#page=groups" style="display: none;">GROUPS</a> |
+     <a href="#page=fixtures" style="display: none;">FIXTURES</a>
+   </nav>
 
   <article>
     <!-- SETUP SETUP SETUP SETUP SETUP SETUP SETUP SETUP SETUP SETUP -->
@@ -123,12 +136,11 @@
            <td>Min time between matches</td>
            <td><input type="time" id="rest-time" value="00:30" /></td>
          </tr>
-         <tr>
-           <td colspan="2" style="text-align: center;">
-             <input name="confirm" type="button" value="confirm" onClick="startSearch();" />
-             <input name="submit" type="button" value="submit" onClick="doAddRun();" />
-           </td>
-         </tr>
+          <tr>
+            <td colspan="2" style="text-align: center;">
+              <input name="confirm" type="button" value="confirm" onClick="confirmSetup();" />
+            </td>
+          </tr>
       </table>
     </section>
 

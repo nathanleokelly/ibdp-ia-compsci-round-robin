@@ -43,14 +43,21 @@ function removeTeam(name) {
   return getTeams();
 }
 
+function storeTournamentInfo(teamNum, startTime, gameLength, restTime) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName('TournamentInfo');
+  if (!sheet) {
+    sheet = ss.insertSheet('TournamentInfo');
+  }
+  sheet.clear();
+  sheet.appendRow(['Number of Teams', teamNum]);
+  sheet.appendRow(['Start Time', startTime]);
+  sheet.appendRow(['Match Length', gameLength]);
+  sheet.appendRow(['Min Time Between Matches', restTime]);
+}
+
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('index');
 }
-
-
-
-
-
-
 
 
