@@ -64,6 +64,11 @@
           .withSuccessHandler(renderTeams)
           .withFailureHandler(err => alert('Load teams failed: ' + err.message))
           .getTeams();
+      } else if (page === 'groups') {
+        google.script.run
+          .withSuccessHandler(renderGroups)
+          .withFailureHandler(err => alert('Load groups failed: ' + err.message))
+          .getTeamsWithGroups();
       }
     }
 
@@ -89,6 +94,48 @@
       if (!name) return;
       google.script.run.withSuccessHandler(renderTeams).addTeam(name);
       inp.value = ''; inp.focus();
+    }
+
+    function renderGroups(list) {
+      const ungroupedDiv = document.getElementById('ungrouped');
+      const groupADiv = document.getElementById('groupA');
+      const groupBDiv = document.getElementById('groupB');
+      const groupCDiv = document.getElementById('groupC');
+      const groupDDiv = document.getElementById('groupD');
+      if (!ungroupedDiv || !groupADiv || !groupBDiv || !groupCDiv || !groupDDiv) return;
+
+      ungroupedDiv.innerHTML = '<h3>Ungrouped:</h3>';
+      groupADiv.innerHTML = '<h3>Group A:</h3>';
+      groupBDiv.innerHTML = '<h3>Group B:</h3>';
+      groupCDiv.innerHTML = '<h3>Group C:</h3>';
+      groupDDiv.innerHTML = '<h3>Group D:</h3>';
+
+      list.forEach(([name, group]) => {
+        const div = document.createElement('div');
+        div.textContent = name + ' ';
+        if (group === '') {
+          ['A', 'B', 'C', 'D'].forEach(g => {
+            const btn = document.createElement('button');
+            btn.textContent = g;
+            btn.onclick = () => google.script.run
+              .withSuccessHandler(() => google.script.run.withSuccessHandler(renderGroups).getTeamsWithGroups())
+              .assignGroup(name, g);
+            div.appendChild(btn);
+          });
+          ungroupedDiv.appendChild(div);
+        } else {
+          const btn = document.createElement('button');
+          btn.textContent = 'remove';
+          btn.onclick = () => google.script.run
+            .withSuccessHandler(() => google.script.run.withSuccessHandler(renderGroups).getTeamsWithGroups())
+            .removeGroup(name);
+          div.appendChild(btn);
+          if (group === 'A') groupADiv.appendChild(div);
+          else if (group === 'B') groupBDiv.appendChild(div);
+          else if (group === 'C') groupCDiv.appendChild(div);
+          else if (group === 'D') groupDDiv.appendChild(div);
+        }
+      });
     }
 
     function initTeamsUI() {
@@ -159,53 +206,16 @@
     </section>
 
 
-    <!-- GROUPS GROUPS GROUPS GROUPS GROUPS GROUPS GROUPS GROUPS GROUPS -->
+     <!-- GROUPS GROUPS GROUPS GROUPS GROUPS GROUPS GROUPS GROUPS GROUPS -->
 
-    <section id="groups-page" data-page="groups" style="display:none">
-      <h2>GROUPS</h2>
-      <h2>Add a Team</h2>
-      <div class="team-box">
-        <input class="team-name" type="text" placeholder="Enter team name">
-        <button class="team-button">ADD</button>
-      </div>
-
-      <h2>Teams</h2>
-      <table>
-        <tr>
-          <div class="team-box">
-            <td>
-              <div class="team-name">BRUSSELS</div>
-            </td>
-            <td><button class="team-button">A</button></td>
-            <td><button class="team-button">B</button></td>
-            <td><button class="team-button">C</button></td>
-            <td><button class="team-button">D</button></td>
-          </div>
-        </tr>
-        <tr>
-          <div class="team-box">
-            <td>
-              <div class="team-name">GALICIA</div>
-            </td>
-            <td><button class="team-button">A</button></td>
-            <td><button class="team-button">B</button></td>
-            <td><button class="team-button">C</button></td>
-            <td><button class="team-button">D</button></td>
-          </div>
-        </tr>
-        <tr>
-          <div class="team-box">
-            <td>
-              <div class="team-name">MAASTRICHT</div>
-            </td>
-            <td><button class="team-button">A</button></td>
-            <td><button class="team-button">B</button></td>
-            <td><button class="team-button">C</button></td>
-            <td><button class="team-button">D</button></td>
-          </div>
-        </tr>
-      </table>
-    </section>
+     <section id="groups-page" data-page="groups" style="display:none">
+       <h2>GROUPS</h2>
+       <div id="ungrouped"></div>
+       <div id="groupA"></div>
+       <div id="groupB"></div>
+       <div id="groupC"></div>
+       <div id="groupD"></div>
+     </section>
 
     <!-- FIXTURES FIXTURES FIXTURES FIXTURES FIXTURES FIXTURES FIXTURES -->
 

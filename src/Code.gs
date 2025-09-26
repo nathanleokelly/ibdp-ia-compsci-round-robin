@@ -21,11 +21,19 @@ function getTeams() {
   return vals; // array of names
 }
 
+function getTeamsWithGroups() {
+  const sh = getSheet_();
+  const lastRow = Math.max(sh.getLastRow(), 1);
+  const vals = sh.getRange(1, 1, lastRow, 2).getValues()
+                 .filter(row => row[0] && String(row[0]).trim() !== '');
+  return vals.map(row => [String(row[0]).trim(), String(row[1] || '').trim()]);
+}
+
 function addTeam(name) {
   const team = String(name || '').trim();
   if (!team) return getTeams();
   const existing = getTeams().map(s => s.toLowerCase());
-  if (!existing.includes(team.toLowerCase())) getSheet_().appendRow([team]);
+  if (!existing.includes(team.toLowerCase())) getSheet_().appendRow([team, '']);
   return getTeams();
 }
 
@@ -33,7 +41,7 @@ function removeTeam(name) {
   const sh = getSheet_();
   const team = String(name || '').trim();
   if (!team) return getTeams();
-  const rows = sh.getRange(1,1,Math.max(sh.getLastRow(),1),1).getValues();
+  const rows = sh.getRange(1,1,Math.max(sh.getLastRow(),1),2).getValues();
   for (let i = 0; i < rows.length; i++) {
     if (String(rows[i][0]).trim().toLowerCase() === team.toLowerCase()) {
       sh.deleteRow(i+1);
@@ -41,6 +49,23 @@ function removeTeam(name) {
     }
   }
   return getTeams();
+}
+
+function assignGroup(name, group) {
+  const sh = getSheet_();
+  const team = String(name || '').trim();
+  if (!team) return;
+  const rows = sh.getRange(1,1,Math.max(sh.getLastRow(),1),2).getValues();
+  for (let i = 0; i < rows.length; i++) {
+    if (String(rows[i][0]).trim().toLowerCase() === team.toLowerCase()) {
+      sh.getRange(i+1, 2).setValue(group);
+      break;
+    }
+  }
+}
+
+function removeGroup(name) {
+  assignGroup(name, '');
 }
 
 function storeTournamentInfo(startTime, gameLength, restTime) {
