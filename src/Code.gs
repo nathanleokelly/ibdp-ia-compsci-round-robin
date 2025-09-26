@@ -43,17 +43,20 @@ function removeTeam(name) {
   return getTeams();
 }
 
-function storeTournamentInfo(teamNum, startTime, gameLength, restTime) {
+function storeTournamentInfo(startTime, gameLength, restTime) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName('TournamentInfo');
   if (!sheet) {
     sheet = ss.insertSheet('TournamentInfo');
   }
   sheet.clear();
-  sheet.appendRow(['Number of Teams', teamNum]);
   sheet.appendRow(['Start Time', startTime]);
   sheet.appendRow(['Match Length', gameLength]);
   sheet.appendRow(['Min Time Between Matches', restTime]);
+
+  // Clear teams for new tournament
+  const teamsSheet = getSheet_();
+  teamsSheet.clear();
 }
 
 function doGet() {

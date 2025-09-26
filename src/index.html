@@ -40,7 +40,6 @@
 
    <script>
      function confirmSetup() {
-       const teamNum = document.getElementById('team-num').value;
        const startTime = document.getElementById('start-time').value;
        const gameLength = document.getElementById('game-length').value;
        const restTime = document.getElementById('rest-time').value;
@@ -49,7 +48,7 @@
            document.querySelectorAll('nav a:not([href="#page=setup"])').forEach(a => a.style.display = '');
          })
          .withFailureHandler(err => alert('Store failed: ' + err.message))
-         .storeTournamentInfo(teamNum, startTime, gameLength, restTime);
+         .storeTournamentInfo(startTime, gameLength, restTime);
      }
 
      function renderFromHash() {
@@ -123,7 +122,7 @@
     <!-- SETUP SETUP SETUP SETUP SETUP SETUP SETUP SETUP SETUP SETUP -->
     <section id="setup-page" data-page="setup">
       <h2>SET-UP</h2>
-      <table>
+       <table>
          <tr>
            <td>Start time</td>
            <td><input type="time" id="start-time" value="09:00" /></td>
@@ -136,11 +135,12 @@
            <td>Min time between matches</td>
            <td><input type="time" id="rest-time" value="00:30" /></td>
          </tr>
-          <tr>
-            <td colspan="2" style="text-align: center;">
-              <input name="confirm" type="button" value="confirm" onClick="confirmSetup();" />
-            </td>
-          </tr>
+           <tr>
+             <td colspan="2" style="text-align: center;">
+               <input name="confirm" type="button" value="confirm" onClick="confirmSetup();" />
+               <input name="submit" type="button" value="submit" onClick="doAddRun();" />
+             </td>
+           </tr>
       </table>
     </section>
 
