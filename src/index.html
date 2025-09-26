@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <style>
+    body {
+      background-color: #4682e3;
+
+    }
+
+    article {
+      background-color: white;
+      width: 1080px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    a {
+      background-color: white;
+      width: 6%px;
+      margin-left: centre;
+      margin-right: centre;
+
+    }
+
+    #waiting-message {
+      display: none;
+      margin: 5px;
+      padding: 5px;
+    }
+
+    #teams-page,
+    #groups-page,
+    #fixtures-page {
+      /* border: 2px solid black; */
+      margin: 5px;
+      padding: 5px;
+    }
+  </style>
+
+  <script>
+    function renderFromHash() {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const page = params.get('page') || 'setup';
+
+      document.querySelectorAll('section[data-page]').forEach(el => {
+        el.style.display = (el.dataset.page === page) ? '' : 'none';
+      });
+
+      if (page === 'teams') {
+        google.script.run
+          .withSuccessHandler(renderTeams)
+          .withFailureHandler(err => alert('Load teams failed: ' + err.message))
+          .getTeams();
+      }
+    }
+
+    function renderTeams(list) {
+      const box = document.getElementById('teamList');
+      if (!box) return;
+      box.innerHTML = '';
+      list.forEach(name => {
+        const row = document.createElement('div');
+        row.textContent = name + ' ';
+        const btn = document.createElement('button');
+        btn.textContent = 'REMOVE';
+        btn.onclick = () => google.script.run.withSuccessHandler(renderTeams).removeTeam(name);
+        row.appendChild(btn);
+        box.appendChild(row);
+      });
+    }
+
+    function addTeam() {
+      const inp = document.getElementById('teamInput');
+      if (!inp) return;
+      const name = inp.value.trim();
+      if (!name) return;
+      google.script.run.withSuccessHandler(renderTeams).addTeam(name);
+      inp.value = ''; inp.focus();
+    }
+
+    function initTeamsUI() {
+      const add = document.getElementById('addBtn');
+      if (add) add.onclick = addTeam;
+      const inp = document.getElementById('teamInput');
+      if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') addTeam(); });
+      google.script.run.withSuccessHandler(renderTeams).getTeams();
+    }
+
+    // don’t clobber your existing onload handlers
+    window.addEventListener('DOMContentLoaded', () => {
+      renderFromHash();
+      initTeamsUI();
+    });
+    window.addEventListener('hashchange', renderFromHash);
+
+  </script>
+
+</head>
+
+<body>
+  <nav>
+    <a href="#page=setup">SET-UP</a> |
+    <a href="#page=teams">TEAMS</a> |
+    <a href="#page=groups">GROUPS</a> |
+    <a href="#page=fixtures">FIXTURES</a>
+  </nav>
+
+  <article>
+    <!-- SETUP SETUP SETUP SETUP SETUP SETUP SETUP SETUP SETUP SETUP -->
+    <section id="setup-page" data-page="setup">
+      <h2>SET-UP</h2>
+      <table>
+         <tr>
+           <td>Start time</td>
+           <td><input type="time" id="start-time" value="09:00" /></td>
+         </tr>
+         <tr>
+           <td>Match length</td>
+           <td><input type="time" id="game-length" value="00:30" /></td>
+         </tr>
+         <tr>
+           <td>Min time between matches</td>
+           <td><input type="time" id="rest-time" value="00:30" /></td>
+         </tr>
+         <tr>
+           <td colspan="2" style="text-align: center;">
+             <input name="confirm" type="button" value="confirm" onClick="startSearch();" />
+             <input name="submit" type="button" value="submit" onClick="doAddRun();" />
+           </td>
+         </tr>
+      </table>
+    </section>
+
+    <!-- TEAMS TEAMS TEAMS TEAMS TEAMS TEAMS TEAMS TEAMS TEAMS -->
+    <section id="teams-page" data-page="teams" style="display:none">
+      <h2>TEAMS</h2>
+      <h2>Add a Team</h2>
+      <div class="team-box">
+        <input id="teamInput" class="team-name" type="text" placeholder="Enter team name">
+        <input id="addBtn" name="name1" type="button" value="ADD" onClick="addTeam();" style="font-size:20px" />
+
+      </div>
+
+      <h2>Remove a team</h2>
+      <div id="teamList"></div>
+    </section>
+
+
+    <!-- GROUPS GROUPS GROUPS GROUPS GROUPS GROUPS GROUPS GROUPS GROUPS -->
+
+    <section id="groups-page" data-page="groups" style="display:none">
+      <h2>GROUPS</h2>
+      <h2>Add a Team</h2>
+      <div class="team-box">
+        <input class="team-name" type="text" placeholder="Enter team name">
+        <button class="team-button">ADD</button>
+      </div>
+
+      <h2>Teams</h2>
+      <table>
+        <tr>
+          <div class="team-box">
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+            <td><button class="team-button">A</button></td>
+            <td><button class="team-button">B</button></td>
+            <td><button class="team-button">C</button></td>
+            <td><button class="team-button">D</button></td>
+          </div>
+        </tr>
+        <tr>
+          <div class="team-box">
+            <td>
+              <div class="team-name">GALICIA</div>
+            </td>
+            <td><button class="team-button">A</button></td>
+            <td><button class="team-button">B</button></td>
+            <td><button class="team-button">C</button></td>
+            <td><button class="team-button">D</button></td>
+          </div>
+        </tr>
+        <tr>
+          <div class="team-box">
+            <td>
+              <div class="team-name">MAASTRICHT</div>
+            </td>
+            <td><button class="team-button">A</button></td>
+            <td><button class="team-button">B</button></td>
+            <td><button class="team-button">C</button></td>
+            <td><button class="team-button">D</button></td>
+          </div>
+        </tr>
+      </table>
+    </section>
+
+    <!-- FIXTURES FIXTURES FIXTURES FIXTURES FIXTURES FIXTURES FIXTURES -->
+
+    <section id="fixtures-page" data-page="fixtures" style="display:none">
+      <h2>Fixtures page!</h2>
+      <h3>GROUP A</h3>
+      <table>
+        <tr>
+          <div class="team-box">
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+            <td>
+              <div class="team-name">VS</div>
+            </td>
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+          </div>
+        </tr>
+        <tr>
+          <div class="team-box">
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+            <td>
+              <div class="team-name">VS</div>
+            </td>
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+          </div>
+        </tr>
+        <tr>
+          <div class="team-box">
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+            <td>
+              <div class="team-name">VS</div>
+            </td>
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+        </tr>
+      </table>
+
+      <h3>GROUP B</h3>
+      <table>
+        <tr>
+          <div class="team-box">
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+            <td>
+              <div class="team-name">VS</div>
+            </td>
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+          </div>
+        </tr>
+        <tr>
+          <div class="team-box">
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+            <td>
+              <div class="team-name">VS</div>
+            </td>
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+          </div>
+        </tr>
+        <tr>
+          <div class="team-box">
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+            <td>
+              <div class="team-name">VS</div>
+            </td>
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+        </tr>
+      </table>
+
+
+      <h3>GROUP C</h3>
+      <table>
+        <tr>
+          <div class="team-box">
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+            <td>
+              <div class="team-name">VS</div>
+            </td>
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+          </div>
+        </tr>
+        <tr>
+          <div class="team-box">
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+            <td>
+              <div class="team-name">VS</div>
+            </td>
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+          </div>
+        </tr>
+        <tr>
+          <div class="team-box">
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+            <td>
+              <div class="team-name">VS</div>
+            </td>
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+        </tr>
+      </table>
+
+      <h3>GROUP D</h3>
+      <table>
+        <tr>
+          <div class="team-box">
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+            <td>
+              <div class="team-name">VS</div>
+            </td>
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+          </div>
+        </tr>
+        <tr>
+          <div class="team-box">
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+            <td>
+              <div class="team-name">VS</div>
+            </td>
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+          </div>
+        </tr>
+        <tr>
+          <div class="team-box">
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+            <td>
+              <div class="team-name">VS</div>
+            </td>
+            <td>
+              <div class="team-name">BRUSSELS</div>
+            </td>
+        </tr>
+      </table>
+
+      </table>
+    </section>
+
+  </article>
+
+</body>
+
+</html>
